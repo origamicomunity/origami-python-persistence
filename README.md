@@ -126,3 +126,86 @@ y revisa una copia. Para repetir desde cero usa otra carpeta. Ensayo y el compro
 
 Completa `prueba_json.py` y ejecútala para la revisión personal. Los laboratorios opcionales
 se comprueban con `python3 comprobar.py lab 02.1` hasta `02.8` y `extra02`.
+
+## Unidad 03 · Diseñar el almacenamiento
+
+En Knowledge Vault vas a ejecutar el mismo turno en memoria y en JSON. Las funciones de agenda
+siguen calculando los cambios. El nuevo repositorio recibe un almacén que sabe leer y guardar.
+
+### Preparación
+
+Si vienes del ZIP de la unidad 02, abre la descarga de la 03 en otra carpeta. Incluye una solución
+de referencia para las dos unidades anteriores. Para mantener tu entrega puedes copiar tus módulos
+anteriores de centro, tus laboratorios y tus pruebas personales. Conserva los nuevos archivos
+`centro/repositorio.py`, `centro/almacenes.py`, `turno.py` y los comprobadores y el servidor actualizados.
+El repositorio Git mantiene las plantillas de las tres unidades para avanzar en la misma carpeta.
+
+Detén el servidor anterior y abre la primera terminal en la raíz del proyecto.
+
+    python3 comprobar.py 1
+    python3 comprobar.py 2
+
+Para reconstruir el final de la unidad 02 en una carpeta nueva usa estos comandos.
+
+    python3 agenda_json.py iniciar
+    python3 agenda_json.py completar 63
+    python3 agenda_json.py ver
+
+Si ya cuentas con una agenda, trabaja sobre una copia y usa solo el comando ver para inspeccionarla.
+Con la muestra quedan tres tareas y cuatro talleres. La 47 está pendiente y la 63 y la 49 ya están hechas.
+
+    python3 visualizer/server.py --unidad 03 --origen http://127.0.0.1:5306
+
+Usa el origen de tu guía. Abre el enlace privado que imprime el servidor y deja esa terminal abierta.
+
+### Tres retos y una misión
+
+En una segunda terminal completa los cuerpos de `centro/repositorio.py`. Conserva la sangría y los marcadores.
+En `centro/almacenes.py` se entregan las dos implementaciones. Ambas ofrecen `leer()` y `guardar(documento)`.
+La lectura devuelve un documento independiente con tareas y talleres o None si falta. Los datos
+inválidos producen un error. El repositorio nunca debe ocultarlo.
+
+1. En `__init__` asigna el almacén recibido a `self.almacen` sin leer ni escribir.
+2. En `consultar` lee en cada llamada. Devuelve None si falta el documento. Usa `buscar_por_id` para
+   devolver una copia de la tarea o None si no existe. Evita guardar.
+3. En `completar` devuelve «sin agenda» si falta el documento. Usa `completar_por_id` con la lista
+   leída y devuelve su estado. Solo si es «completada», guarda un documento con la lista actualizada
+   y los talleres originales. No escribas si el estado es «ya hecha» o «ausente».
+4. En `procesar_turno` recorre los ID en orden, incluidos los repetidos. Para cada uno llama a
+   `repo.completar(n)` y después a `repo.consultar(n)`. Devuelve una lista de líneas con el formato del
+   ejemplo. Usa Hecha, Pendiente o la raya larga — si no hay registro. Con una entrada vacía devuelve [].
+   Esta función desconoce el medio. Cada cambio se confirma por separado.
+
+Prueba cada bloque antes de pasar al siguiente.
+
+    python3 turno.py conectar
+    python3 comprobar.py 3.1
+    python3 turno.py consultar 47
+    python3 comprobar.py 3.2
+    python3 turno.py ensayo 47
+    python3 comprobar.py 3.3
+
+Primero simula sobre una copia en memoria. Comprueba desde otra ejecución que la 47 siga pendiente.
+
+    python3 turno.py simular 47 47 63 999
+    python3 turno.py consultar 47
+
+El comando aplicar sí modifica `datos/agenda.json`. Ejecútalo en tu copia de trabajo.
+
+    python3 turno.py aplicar 47 47 63 999
+    cd labs
+    python3 ../turno.py consultar 47
+    cd ..
+    python3 comprobar.py 3
+
+Con la agenda de muestra ambos turnos producen estas cuatro líneas la primera vez.
+
+    #47 · completada · Hecha
+    #47 · ya hecha · Hecha
+    #63 · ya hecha · Hecha
+    #999 · ausente · —
+
+Al reabrir, la tarea 47 sigue hecha. Repetir el turno ya no provoca escrituras.
+El comprobador usa datos de prueba en carpetas temporales, incluyendo el ID cero y un JSON truncado.
+Completa `prueba_repositorio.py` y explica cuándo basta una función y qué dato comparten tus métodos.
+Para los ejercicios opcionales usa `python3 comprobar.py lab 03.1` hasta `03.8` o `extra03`.

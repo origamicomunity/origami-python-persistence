@@ -13,9 +13,9 @@ import webbrowser
 BASE = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((BASE/"plataforma.json").read_text(encoding="utf8"))
 CURSO = CONFIG["curso"]
-MODULOS = {"1": "archivos", "2": "boveda"}
-ARCHIVOS = {"archivos": "centro/archivos.py", "informe": "informe.py", "agenda_json": "agenda_json.py"}
-for modulo in ("boveda", "contrato", "__init__", "__main__", "menu", "operaciones", "validaciones", "pruebas",
+MODULOS = {"1": "archivos", "2": "boveda", "3": "repositorio"}
+ARCHIVOS = {"archivos": "centro/archivos.py", "informe": "informe.py", "agenda_json": "agenda_json.py", "turno": "turno.py"}
+for modulo in ("repositorio", "almacenes", "boveda", "contrato", "__init__", "__main__", "menu", "operaciones", "validaciones", "pruebas",
                "pruebas_agenda", "agenda", "tareas", "terminal", "busqueda", "colecciones", "relaciones"):
     ARCHIVOS[modulo] = f"centro/{modulo}.py"
 for unidad in MODULOS:
