@@ -25,5 +25,14 @@
   "03.6": "[47] [47, 63]",
   "03.7": "2",
   "03.8": "[47, 47, 63, 999]",
-  "extra03": "2 1 3"
+  "extra03": "2 1 3",
+  "04.1": "72 81",
+  "04.2": "72\n81",
+  "04.3": "Taller d'Art",
+  "04.4": "Rechazada\n0",
+  "04.5": "Aceptada\nRechazada\nRechazada",
+  "04.6": "('T07',)\n(None,)\nNone",
+  "04.7": "3 Sin taller\n7 Web",
+  "04.8": "81",
+  "extra04": "Python 0\nDatos 2\nLibres 1"
 }

@@ -209,3 +209,78 @@ Al reabrir, la tarea 47 sigue hecha. Repetir el turno ya no provoca escrituras.
 El comprobador usa datos de prueba en carpetas temporales, incluyendo el ID cero y un JSON truncado.
 Completa `prueba_repositorio.py` y explica cuándo basta una función y qué dato comparten tus métodos.
 Para los ejercicios opcionales usa `python3 comprobar.py lab 03.1` hasta `03.8` o `extra03`.
+
+## Unidad 04 · SQLite y relaciones
+
+Trabaja con Python 3.11 o posterior y su módulo sqlite3. Conserva tu agenda y el repositorio de la 03.
+Si usas el ZIP persistencia-04, las tres unidades anteriores ya incluyen soluciones de referencia. También
+puedes traer tus módulos de centro sobre los equivalentes de esa carpeta. Conserva sqlite_agenda.py,
+turno_sql.py, la terminal agenda_sql.py, visualizer y los comprobadores actuales. Usa una copia.
+
+En la primera terminal detén el servidor anterior. Desde la raíz del proyecto ejecuta
+
+    python3 comprobar.py 1
+    python3 comprobar.py 2
+    python3 comprobar.py 3
+    python3 visualizer/server.py --unidad 04 --origen http://127.0.0.1:5306
+
+Ajusta el origen si tu guía se abre en otra dirección. Abre el enlace privado y deja ese proceso activo.
+En la segunda terminal trabaja en centro/sqlite_agenda.py. Sustituye solo el raise de cada bloque.
+
+1. En abrir(ruta), conecta con sqlite3.connect, activa PRAGMA foreign_keys = ON en esa conexión y
+   devuélvela abierta. La terminal elige memoria o la ruta al archivo y se encarga de cerrarla.
+
+       python3 agenda_sql.py conexion
+       python3 comprobar.py 4.1
+
+2. En crear_tablas(db), usa CREATE TABLE IF NOT EXISTS. En talleres define id TEXT PRIMARY KEY NOT NULL
+   y nombre TEXT NOT NULL. En tareas usa id INTEGER PRIMARY KEY con CHECK para ID no negativos,
+   title y priority de texto obligatorios, completed entero obligatorio y taller_id de texto opcional
+   con REFERENCES talleres(id). Limita priority a alta, media o baja y completed a 0 o 1 con CHECK.
+
+       python3 agenda_sql.py tablas
+       python3 comprobar.py 4.2
+
+3. En insertar_tarea(db, tarea), escribe un INSERT con los cinco campos de la tarea y cinco parámetros.
+   Incluye el ID original, el booleano y el código o None. Deja pasar IntegrityError y reserva la
+   confirmación para la terminal. El ensayo rechazo usa una base en memoria y un código T99 inexistente.
+
+       python3 agenda_sql.py rechazo
+       python3 comprobar.py 4.3
+       python3 agenda_sql.py muestra
+
+   La muestra reconstruye las tres tareas hechas del cierre anterior, añade las pendientes 81 y 72 y
+   utiliza el código y el nombre de cuatro talleres. Solo se carga en una base vacía. Si ya hay registros,
+   se conservan. Los comandos conexion, tablas y rechazo usan memoria. La muestra se guarda en
+   datos/agenda.sqlite3. Conserva tu JSON para la unidad 05. Aquí todavía no importamos archivos.
+
+4. En informe(db, hecha), usa un SELECT desde tareas con LEFT JOIN a talleres. Filtra completed con
+   un parámetro y ordena por ID de tarea ascendente. Devuelve con fetchall una lista de tuplas
+   (id, title, nombre) y utiliza COALESCE para mostrar Sin taller cuando falte el vínculo.
+
+       python3 agenda_sql.py pendientes
+
+   Espera dos filas antes de ejecutar el turno.
+
+       #72 | Revisar diseño | Sin taller
+       #81 | Revisar diseño | Datos
+
+   El adaptador AlmacenTurnoSQLite de centro/turno_sql.py solo permite completar tareas ya existentes.
+   El repositorio y procesar_turno de la unidad 03 siguen a cargo de los pedidos. Comprueba un cambio,
+   una repetición y un ID ausente. Lee la misma base desde otra carpeta.
+
+       python3 agenda_sql.py completar 81 81 999
+       cd labs
+       python3 ../agenda_sql.py pendientes
+       python3 ../agenda_sql.py hechas
+       cd ..
+       python3 comprobar.py 4
+
+   Debe quedar pendiente solo la 72. Entre las hechas deben figurar la 47, la 49, la 63 y la 81.
+   Repetir el turno indicará que la 81 ya estaba hecha. Para partir de cero usa una carpeta nueva
+   con tus módulos resueltos y sin la carpeta datos. El comprobador usa copias temporales en cada intento.
+
+Completa aparte prueba_sqlite.py. Renombra un taller con UPDATE y verifica que las fichas vinculadas
+muestran el nombre actual y las tareas sin taller siguen visibles. Ejecuta python3 prueba_sqlite.py.
+Los laboratorios opcionales van de labs/04.1.py a labs/04.8.py más labs/extra04.py. Usa, por ejemplo,
+python3 comprobar.py lab 04.1 y python3 comprobar.py lab extra04.
