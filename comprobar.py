@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 BASE = Path(__file__).resolve().parent
 REGISTRO = BASE / ".curso/resultados.json"
 LABS = json.loads((BASE / "laboratorios.json").read_text(encoding="utf-8"))
-PASOS = ("1.1", "1.2", "1.3", "1")
+PASOS = {"1": ("1.1", "1.2", "1.3", "1"), "2": ("2.1", "2.2", "2.3", "2")}
 MODULOS = ("__init__", "__main__", "tareas", "agenda", "busqueda", "relaciones", "terminal",
            "colecciones", "menu", "operaciones", "validaciones", "pruebas", "pruebas_agenda", "archivos")
 
@@ -133,8 +133,10 @@ def preparar(copia, archivos):
 
 def main(args):
     lab = args[1] if len(args)==2 and args[0]=="lab" and args[1] in LABS else None
-    if not lab and (len(args)!=1 or args[0] not in (*PASOS, "entorno")):
-        print("Usa python comprobar.py entorno, 1.1, 1.2, 1.3, 1 o lab 01.1 … 01.8 / extra01.")
+    unidad = "2" if args and args[0].startswith("2") else "1"
+    secuencia = PASOS[unidad]
+    if not lab and (len(args)!=1 or args[0] not in (*secuencia, "entorno")):
+        print("Usa python comprobar.py entorno, 1.1, 1.2, 1.3, 1, 2.1, 2.2, 2.3, 2 o lab 01.1 … 02.8 / extra01 / extra02.")
         return 2
     registro = json.loads(REGISTRO.read_text(encoding="utf-8")) if REGISTRO.exists() else {}
     with TemporaryDirectory() as temp:
@@ -142,6 +144,8 @@ def main(args):
         archivos = {lab:f"labs/{lab}.py"} if lab else {m:f"centro/{m}.py" for m in MODULOS}
         if not lab:
             archivos["informe"] = "informe.py"
+            if unidad == "2":
+                archivos.update(boveda="centro/boveda.py", contrato="centro/contrato.py", agenda_json="agenda_json.py")
         huellas = preparar(copia, archivos)
         if args == ["entorno"]:
             exigir(sys.version_info >= (3,11), "Necesitas Python 3.11 o posterior.")
@@ -151,8 +155,11 @@ def main(args):
             return 0
         for nombre in ("comprobar.py", "laboratorios.json"):
             shutil.copyfile(BASE/nombre, copia/nombre)
-        huella = huellas.pop(lab or "archivos")
-        pasos = ["lab-"+lab] if lab else PASOS[:PASOS.index(args[0])+1]
+        if unidad == "2":
+            from comprobar_json import probar_json
+            shutil.copyfile(BASE/"comprobar_json.py", copia/"comprobar_json.py")
+        huella = huellas.pop(lab or ("boveda" if unidad == "2" else "archivos"))
+        pasos = ["lab-"+lab] if lab else secuencia[:secuencia.index(args[0])+1]
         for paso in pasos:
             fallo = ""
             try:
@@ -160,6 +167,8 @@ def main(args):
                     esperado = LABS[lab]
                     salida = ejecutar(copia.parent, str(copia/archivos[lab]))
                     exigir(salida == esperado, f"Esperaba {esperado!r}. Recibí {salida[:220]!r}.")
+                elif unidad == "2":
+                    probar_json(copia, paso, ejecutar)
                 else:
                     probar_proyecto(copia, paso)
             except subprocess.TimeoutExpired:

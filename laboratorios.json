@@ -7,5 +7,14 @@
   "01.6": "3 4 año",
   "01.7": "Ausente\n''",
   "01.8": "2\n#72 Diseño",
-  "extra01": "T02.txt\nTomás\nInés"
+  "extra01": "T02.txt\nTomás\nInés",
+  "02.1": "True False True",
+  "02.2": "8 Web",
+  "02.3": "[\"Diseño\", null, true]",
+  "02.4": "[47] [47, 63]",
+  "02.5": "inicio\nrevisar\n0",
+  "02.6": "sintaxis\ntipo\nlista",
+  "02.7": "[47]\n[47, 63]",
+  "02.8": "49 False\n63 True",
+  "extra02": "7 Música\n8 Sin taller"
 }

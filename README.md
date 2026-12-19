@@ -74,3 +74,55 @@ tienen significados distintos. Conserva la prueba y tu explicación. Esta parte 
 
 Cada archivo de labs trae su consigna. Por ejemplo, ejecuta python3 labs/01.1.py y python3 comprobar.py lab 01.1.
 Los identificadores van de 01.1 a 01.8. El desafío independiente usa extra01. Usa carpetas temporales para ensayar.
+
+## Unidad 02 · Guardar y recuperar JSON
+
+Continúa en esta carpeta si ya resolviste la unidad 01. Si tienes la versión anterior, conserva
+tu entrega y abre la descarga de la unidad 02 en otra carpeta. Esa descarga incluye una solución
+de referencia de la 01. Puedes reemplazar sus módulos anteriores por los tuyos. Conserva los nuevos
+`centro/boveda.py` y `centro/contrato.py`, el servidor y los comprobadores de la descarga.
+El repositorio del curso mantiene los ejercicios de ambas unidades sin resolver.
+
+Verifica el trabajo anterior y reinicia la conexión en la primera terminal, con la dirección de tu guía.
+
+    python3 comprobar.py 1
+    python3 visualizer/server.py --unidad 02 --origen http://127.0.0.1:5306
+
+En otra terminal, completa los cuatro bloques TODO de `centro/boveda.py`. No se necesitan paquetes externos.
+El nuevo comando usa `datos/agenda.json` y conserva por separado `datos/agenda.txt`.
+El menú anterior mantiene su comportamiento. Para trabajar entre sesiones usa `agenda_json.py`.
+
+1. **Documento.** `serializar(tareas, talleres)` reúne las dos listas en un diccionario con esas claves.
+   Usa `validar` y devuelve una cadena de json.dumps con indent=2, ensure_ascii=False y allow_nan=False.
+2. **Lectura.** `recuperar(ruta)` usa leer de la 01. Devuelve None solo si falta el archivo. Lanza ValueError
+   si solo hay blancos. Decodifica con json.loads y object_pairs_hook=objeto_unico. Devuelve el documento
+   validado. Deja visibles los errores de UTF-8, sintaxis y estructura.
+3. **Guardado.** `guardar_agenda(ruta, tareas, talleres)` comprueba primero el destino con recuperar.
+   Serializa los datos nuevos y llama a reemplazar. Si alguna fase falla, el original debe quedar intacto.
+4. **Misión.** `completar_guardada(ruta, identificador)` devuelve «sin agenda» si falta el archivo.
+   Usa completar_por_id y devuelve su estado. Guarda solo en caso de «completada», usando la lista actualizada
+   y el catálogo recuperado. No reescribas ante «ausente» o «ya hecha».
+
+Después de cada bloque, ensaya y comprueba en orden.
+
+    python3 agenda_json.py vista
+    python3 comprobar.py 2.1
+    python3 agenda_json.py ensayo
+    python3 comprobar.py 2.2
+    python3 agenda_json.py iniciar
+    python3 agenda_json.py ver
+    python3 comprobar.py 2.3
+    python3 agenda_json.py completar 63
+    cd labs
+    python3 ../agenda_json.py ver
+    cd ..
+    python3 agenda_json.py completar 63
+    python3 comprobar.py 2
+
+El primer inicio usa la colección de ejemplo del informe de tres tareas de la 01 y los cuatro talleres
+originales. La tarea 49 ya está hecha. Al volver a abrir debes ver también la 63 hecha y la 47 pendiente.
+Repetir iniciar respeta la agenda existente. Si encuentras un archivo inválido conserva el original
+y revisa una copia. Para repetir desde cero usa otra carpeta. Ensayo y el comprobador usan datos temporales.
+
+Completa `prueba_json.py` y ejecútala para la revisión personal. Los laboratorios opcionales
+se comprueban con `python3 comprobar.py lab 02.1` hasta `02.8` y `extra02`.
