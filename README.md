@@ -284,3 +284,100 @@ Completa aparte prueba_sqlite.py. Renombra un taller con UPDATE y verifica que l
 muestran el nombre actual y las tareas sin taller siguen visibles. Ejecuta python3 prueba_sqlite.py.
 Los laboratorios opcionales van de labs/04.1.py a labs/04.8.py más labs/extra04.py. Usa, por ejemplo,
 python3 comprobar.py lab 04.1 y python3 comprobar.py lab extra04.
+
+## Unidad 05 · Migración y recuperación
+
+Usa Python 3.11 o posterior. Si descargaste persistencia-05.zip, incluye una referencia resuelta de las
+unidades 01 a 04. Puedes traer tus módulos de centro y las pruebas personales a una copia de esa carpeta.
+Mantén centro/migracion.py, migrar.py, el servidor y los comprobadores nuevos. Desde la raíz comprueba la base.
+
+    python3 comprobar.py 1
+    python3 comprobar.py 2
+    python3 comprobar.py 3
+    python3 comprobar.py 4
+
+Si ya tienes la base de la 04 en datos/agenda.sqlite3, consérvala y salta los dos comandos siguientes.
+Solo en una carpeta nueva sin base de datos, reconstruye el cierre de la 04.
+
+    python3 agenda_sql.py muestra
+    python3 agenda_sql.py completar 81
+
+Crea el entorno de migración. El comando preparar abre la base anterior en modo de lectura y crea
+una copia independiente en datos/migracion. Si la carpeta existe, conserva su contenido. El ejemplo
+parte de cinco tareas y cuatro talleres, con la 72 pendiente y sin taller. Una agenda propia puede
+dar otras cantidades. Para reproducir estos resultados usa la muestra del ZIP en una carpeta nueva.
+
+    python3 migrar.py preparar
+    python3 migrar.py estado
+
+Detén el servidor anterior con Ctrl+C y abre el de esta unidad con el origen exacto de la guía.
+
+    python3 visualizer/server.py --unidad 05 --origen http://127.0.0.1:5306
+
+Deja abierta esa terminal. En una segunda terminal sustituye el raise de cada bloque TODO de
+centro/migracion.py. Los comprobadores usan archivos temporales. Los comandos importar y registro
+usan la copia y el historial en datos/migracion. Los nombres conflicto y corregido corresponden a
+los JSON de esa carpeta. También puedes pasar la ruta de un JSON de prueba a revisar, ensayar e importar.
+
+1. En leer_lote(ruta) delega en recuperar de la 02. Si devuelve None lanza ValueError con un motivo.
+   Conserva el documento completo y deja que se propaguen los errores de lectura y validación.
+   Ambos archivos de ejemplo son válidos antes de compararlos con el destino.
+
+       python3 migrar.py revisar conflicto
+       python3 migrar.py revisar corregido
+       python3 comprobar.py 5.1
+
+2. En agregar_tarea(db, tarea) busca el ID con un parámetro. Compara title, priority, completed y
+   taller_id en ese orden. Si falta la fila, usa insertar_tarea de la 04 y devuelve True. Ante una
+   coincidencia devuelve False sin escribir. Si el ID tiene datos distintos, lanza ValueError con
+   el mensaje Conflicto en tarea seguido de un espacio y el ID. Evita confirmar en esta función.
+
+       python3 migrar.py probar
+       python3 comprobar.py 5.2
+
+3. En aplicar_lote(db, documento) conserva la comprobación inicial. Usa un solo bloque with db y
+   ejecuta BEGIN IMMEDIATE dentro. Procesa primero los talleres con agregar_taller y después las
+   tareas con agregar_tarea. Cuenta solo las altas. Al salir con éxito devuelve la tupla de altas
+   (talleres, tareas). Deja que cualquier excepción salga del bloque para revertir todos los cambios.
+
+       python3 migrar.py ensayar conflicto
+       python3 migrar.py ensayar corregido
+       python3 migrar.py estado
+       python3 comprobar.py 5.3
+
+   El primer ensayo debe fallar al llegar a la 81. El segundo añade un taller y tres tareas en memoria.
+   La copia en disco todavía debe mostrar las cinco tareas y los cuatro talleres de la muestra.
+
+4. En migrar(db, ruta, registro) lee el lote y devuelve el resultado de aplicarlo. Captura ValueError,
+   OSError, sqlite3.Error y OverflowError fuera de la transacción. Llama una sola vez a
+   registrar_error(registro, error) y vuelve a lanzar la excepción con raise.
+
+       python3 migrar.py importar conflicto
+       python3 migrar.py registro
+       python3 migrar.py estado
+
+   El rechazo de la tarea 81 es el resultado previsto. Busca el motivo en datos/migracion/errores.log.
+   Compara conflicto.json con corregido.json. Revisar citas es otra tarea y su ID correcto es 92.
+
+       python3 migrar.py importar corregido
+       python3 migrar.py estado
+       cd labs
+       python3 ../migrar.py importar corregido
+       python3 ../migrar.py estado
+       python3 ../migrar.py hechas
+       python3 ../migrar.py registro
+       cd ..
+       python3 comprobar.py 5
+
+   La copia queda con ocho tareas y cinco talleres. Las pendientes son 72, 90 y 92. El comando hechas
+   muestra que la tarea 81 sigue siendo Revisar diseño y que la 91 llegó hecha.
+   El reintento produce cero altas y conserva el registro anterior. La tabla talleres representa solo
+   el código y el nombre. Los campos adicionales se conservan en el JSON de origen.
+
+Completa por separado prueba_migracion.py con dos tareas del mismo título. Cambia una prioridad, captura
+el conflicto y reabre la base para comprobar la prioridad original. Ejecuta python3 prueba_migracion.py.
+Los laboratorios van de labs/05.1.py a labs/05.8.py y labs/extra05.py. Usa python3 comprobar.py lab 05.1
+o python3 comprobar.py lab extra05.
+
+Para empezar otro intento desde la agenda anterior, cierra el programa y guarda la carpeta
+datos/migracion con otro nombre. Vuelve a ejecutar preparar. Mantén el JSON y la base originales.

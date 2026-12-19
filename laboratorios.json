@@ -34,5 +34,14 @@
   "04.6": "('T07',)\n(None,)\nNone",
   "04.7": "3 Sin taller\n7 Web",
   "04.8": "81",
-  "extra04": "Python 0\nDatos 2\nLibres 1"
+  "extra04": "Python 0\nDatos 2\nLibres 1",
+  "05.1": "T09 Diseño\n4",
+  "05.2": "3 2\nRepetido",
+  "05.3": "alta\nigual\nconflicto",
+  "05.4": "False\nTrue\nFalse",
+  "05.5": "[(81,)]",
+  "05.6": "2 Fallo 9",
+  "05.7": "1 0 2",
+  "05.8": "1 81",
+  "extra05": "[7]\n2 0\n[7, 9, 10]"
 }
