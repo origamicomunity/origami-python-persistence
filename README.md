@@ -6,7 +6,7 @@ En la unidad 02 trabajaremos con registros editables en JSON.
 
 ## Preparar el proyecto
 
-Usa Python 3.11 o posterior. No hay dependencias externas. En Windows puedes sustituir python3 por py -3.
+Usa Python 3.11 o posterior. Las unidades 01 a 05 usan la biblioteca estándar. En la 06 instalarás pytest en un entorno virtual. En Windows puedes sustituir python3 por py -3.
 Abre una terminal en la carpeta donde están este README y comprobar.py.
 
 - Si completas Data Structures, extrae tu smart-task-manager.zip aparte. Copia los archivos .py de entrega/centro
@@ -381,3 +381,54 @@ o python3 comprobar.py lab extra05.
 
 Para empezar otro intento desde la agenda anterior, cierra el programa y guarda la carpeta
 datos/migracion con otro nombre. Vuelve a ejecutar preparar. Mantén el JSON y la base originales.
+
+## Unidad 06 · Pruebas de persistencia y entrega final
+
+Continúa en esta carpeta si resolviste las primeras cinco unidades. Si usas el ZIP de la guía,
+ya incluye esas cinco referencias. Para seguir con tu propio código, trae solo los módulos resueltos
+de centro a una copia nueva. Conserva ensayo.py y test_persistencia.py. Deja tus bases en su lugar.
+Los tres JSON de muestras reconstruyen el turno de la 05, con cinco tareas iniciales, un conflicto
+en el ID 81 y su corrección con el ID 92.
+
+Desde la raíz, usa Python 3.11 o posterior. En macOS o Linux ejecuta
+
+    python3 -m venv .venv
+    .venv/bin/python -m pip install -r requirements-dev.txt
+    .venv/bin/python comprobar.py 5
+    .venv/bin/python -m centro.ensayo
+
+En Windows usa `py -3 -m venv .venv` y sustituye `.venv/bin/python` por
+`.\.venv\Scripts\python.exe` en todos los comandos. La primera instalación necesita conexión.
+Si el ensayo falla antes de escribir las pruebas, revisa la migración de la 05.
+Para conectarte usa el origen de la página abierta y deja la primera terminal en ejecución.
+
+    python3 visualizer/server.py --unidad 06 --origen http://127.0.0.1:5306
+
+En la segunda terminal, junto a comprobar.py, sustituye cada raise en centro/test_persistencia.py.
+Conserva las firmas, los decoradores y el escenario. Cada prueba recibe una carpeta temporal propia.
+
+1. Consulta la 72 libre y pendiente, la 81 hecha en T03 y el ID ausente 999 en JSON y SQLite.
+2. Procesa [72, 72, 999], compara el informe y comprueba los datos desde una nueva sesión de cada medio.
+3. Exige ValueError con el ID 81, compara el documento completo tras el fallo y lee el registro.
+4. Migra el lote corregido, comprueba sus vínculos y repítelo. Respalda, aparta solo vault.base
+   en la carpeta temporal y restaura desde la copia. Escribe en DECISION qué distingue el
+   reintento de un conflicto y por qué se conservan las ocho tareas.
+
+Prueba cada bloque por separado. Cambia test_consulta por test_reapertura, test_reversion o
+test_entrega según corresponda. El resto de las pruebas fallará hasta completar sus bloques.
+
+    .venv/bin/python -m pytest -q centro/test_persistencia.py::test_consulta
+    .venv/bin/python comprobar.py 6.1
+    .venv/bin/python comprobar.py 6.2
+    .venv/bin/python comprobar.py 6.3
+    .venv/bin/python -m pytest -q centro/test_persistencia.py
+    .venv/bin/python comprobar.py 6
+
+El último comando comprueba que los seis casos pasen, introduce fallos en copias temporales y
+genera knowledge-vault.zip si las pruebas los detectan. Los intentos posteriores llevan un número.
+El comprobador verifica que escribiste una explicación. Revisa el razonamiento con otra persona.
+Extrae el ZIP en otra carpeta y sigue entrega/README.md. Revisa tu código y las muestras antes de
+compartirlos. El paquete deja fuera datos, .venv, .curso y cualquier base personal.
+
+Los laboratorios opcionales van de labs/06.1.py a labs/06.8.py y labs/extra06.py.
+Usa `.venv/bin/python comprobar.py lab 06.1` o `.venv/bin/python comprobar.py lab extra06`.

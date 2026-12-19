@@ -1,0 +1,11 @@
+{
+  "tareas": [
+    {"id": 90, "title": "Editar guía", "priority": "alta", "completed": false, "taller_id": "T05"},
+    {"id": 91, "title": "Leer notas", "priority": "media", "completed": true, "taller_id": "T03"},
+    {"id": 81, "title": "Revisar citas", "priority": "baja", "completed": false, "taller_id": null}
+  ],
+  "talleres": [
+    {"id": "T05", "nombre": "Edición"},
+    {"id": "T03", "nombre": "Datos"}
+  ]
+}

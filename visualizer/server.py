@@ -13,10 +13,12 @@ import webbrowser
 BASE = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((BASE/"plataforma.json").read_text(encoding="utf8"))
 CURSO = CONFIG["curso"]
-MODULOS = {"1": "archivos", "2": "boveda", "3": "repositorio", "4": "sqlite_agenda", "5": "migracion"}
+MODULOS = {"1": "archivos", "2": "boveda", "3": "repositorio", "4": "sqlite_agenda", "5": "migracion", "6": "test_persistencia"}
 ARCHIVOS = {"archivos": "centro/archivos.py", "informe": "informe.py", "agenda_json": "agenda_json.py", "turno": "turno.py",
             "agenda_sql": "agenda_sql.py", "migrar": "migrar.py"}
-for modulo in ("migracion", "sqlite_agenda", "turno_sql", "repositorio", "almacenes", "boveda", "contrato", "__init__", "__main__", "menu", "operaciones", "validaciones", "pruebas",
+ARCHIVOS.update(inicio06="muestras/inicio.json", conflicto06="muestras/conflicto.json",
+                corregido06="muestras/corregido.json", guia06="ENTREGA.md", requisitos06="requirements-dev.txt")
+for modulo in ("test_persistencia", "ensayo", "migracion", "sqlite_agenda", "turno_sql", "repositorio", "almacenes", "boveda", "contrato", "__init__", "__main__", "menu", "operaciones", "validaciones", "pruebas",
                "pruebas_agenda", "agenda", "tareas", "terminal", "busqueda", "colecciones", "relaciones"):
     ARCHIVOS[modulo] = f"centro/{modulo}.py"
 for unidad in MODULOS:

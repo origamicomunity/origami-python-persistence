@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 BASE = Path(__file__).resolve().parent
 REGISTRO = BASE / ".curso/resultados.json"
 LABS = json.loads((BASE / "laboratorios.json").read_text(encoding="utf-8"))
-PROYECTOS = {"1": "archivos", "2": "boveda", "3": "repositorio", "4": "sqlite_agenda", "5": "migracion"}
+PROYECTOS = {"1": "archivos", "2": "boveda", "3": "repositorio", "4": "sqlite_agenda", "5": "migracion", "6": "test_persistencia"}
 PASOS = {u: (u+".1", u+".2", u+".3", u) for u in PROYECTOS}
 MODULOS = ("__init__", "__main__", "tareas", "agenda", "busqueda", "relaciones", "terminal",
            "colecciones", "menu", "operaciones", "validaciones", "pruebas", "pruebas_agenda", "archivos")
@@ -137,7 +137,7 @@ def main(args):
     unidad = args[0].split(".")[0] if args and args[0].split(".")[0] in PASOS else "1"
     secuencia = PASOS[unidad]
     if not lab and (len(args)!=1 or args[0] not in (*secuencia, "entorno")):
-        print("Usa python comprobar.py entorno, 1.1, 1.2, 1.3, 1, 2.1, 2.2, 2.3, 2, 3.1, 3.2, 3.3, 3, 4.1, 4.2, 4.3, 4, 5.1, 5.2, 5.3, 5 o lab 01.1 … 05.8 / extra01 … extra05.")
+        print("Usa python comprobar.py entorno, 1.1, 1.2, 1.3, 1, 2.1, 2.2, 2.3, 2, 3.1, 3.2, 3.3, 3, 4.1, 4.2, 4.3, 4, 5.1, 5.2, 5.3, 5, 6.1, 6.2, 6.3, 6 o lab 01.1 … 06.8 / extra01 … extra06.")
         return 2
     registro = json.loads(REGISTRO.read_text(encoding="utf-8")) if REGISTRO.exists() else {}
     with TemporaryDirectory() as temp:
@@ -145,15 +145,20 @@ def main(args):
         archivos = {lab:f"labs/{lab}.py"} if lab else {m:f"centro/{m}.py" for m in MODULOS}
         if not lab:
             archivos["informe"] = "informe.py"
-            if unidad in ("2", "3", "4", "5"):
+            if unidad in ("2", "3", "4", "5", "6"):
                 archivos.update(boveda="centro/boveda.py", contrato="centro/contrato.py", agenda_json="agenda_json.py")
-            if unidad in ("3", "4", "5"):
+            if unidad in ("3", "4", "5", "6"):
                 archivos.update(repositorio="centro/repositorio.py", almacenes="centro/almacenes.py", turno="turno.py")
-            if unidad in ("4", "5"):
+            if unidad in ("4", "5", "6"):
                 archivos.update(sqlite_agenda="centro/sqlite_agenda.py", turno_sql="centro/turno_sql.py",
                                 agenda_sql="agenda_sql.py")
-            if unidad == "5":
+            if unidad in ("5", "6"):
                 archivos.update(migracion="centro/migracion.py", migrar="migrar.py")
+            if unidad == "6":
+                archivos.update(test_persistencia="centro/test_persistencia.py", ensayo="centro/ensayo.py",
+                                inicio06="muestras/inicio.json", conflicto06="muestras/conflicto.json",
+                                corregido06="muestras/corregido.json", guia06="ENTREGA.md",
+                                requisitos06="requirements-dev.txt")
         huellas = preparar(copia, archivos)
         if args == ["entorno"]:
             exigir(sys.version_info >= (3,11), "Necesitas Python 3.11 o posterior.")
@@ -175,6 +180,9 @@ def main(args):
         if unidad == "5":
             from comprobar_migracion import probar_migracion
             shutil.copyfile(BASE/"comprobar_migracion.py", copia/"comprobar_migracion.py")
+        if unidad == "6":
+            from comprobar_pruebas import probar_pruebas, empaquetar
+            shutil.copyfile(BASE/"comprobar_pruebas.py", copia/"comprobar_pruebas.py")
         huella = huellas.pop(lab or PROYECTOS[unidad])
         pasos = ["lab-"+lab] if lab else secuencia[:secuencia.index(args[0])+1]
         for paso in pasos:
@@ -184,6 +192,10 @@ def main(args):
                     esperado = LABS[lab]
                     salida = ejecutar(copia.parent, str(copia/archivos[lab]))
                     exigir(salida == esperado, f"Esperaba {esperado!r}. Recibí {salida[:220]!r}.")
+                elif unidad == "6":
+                    probar_pruebas(copia, paso, ejecutar)
+                    if paso == "6":
+                        nombre_zip = empaquetar(copia.resolve(), BASE)
                 elif unidad == "5":
                     probar_migracion(copia, paso, ejecutar)
                 elif unidad == "4":
@@ -214,6 +226,8 @@ def main(args):
     temporal.write_text(json.dumps(registro, ensure_ascii=False),encoding="utf-8")
     temporal.replace(REGISTRO)
     print(f"{paso} · {fallo}" if fallo else f"✓ {paso} · Superado")
+    if paso == "6" and not fallo:
+        print(f"Entrega creada en {nombre_zip}. Revisa tu explicación en DECISION antes de compartirla.")
     return int(bool(fallo))
 
 

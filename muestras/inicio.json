@@ -1,0 +1,15 @@
+{
+  "tareas": [
+    {"id": 47, "title": "Leer guía", "priority": "media", "completed": true, "taller_id": "T03"},
+    {"id": 49, "title": "Leer notas", "priority": "alta", "completed": true, "taller_id": "T01"},
+    {"id": 63, "title": "Leer notas", "priority": "alta", "completed": true, "taller_id": "T02"},
+    {"id": 72, "title": "Revisar diseño", "priority": "alta", "completed": false, "taller_id": null},
+    {"id": 81, "title": "Revisar diseño", "priority": "media", "completed": true, "taller_id": "T03"}
+  ],
+  "talleres": [
+    {"id": "T01", "nombre": "Python"},
+    {"id": "T02", "nombre": "Agentes"},
+    {"id": "T03", "nombre": "Datos"},
+    {"id": "T04", "nombre": "Web"}
+  ]
+}
